@@ -9,15 +9,9 @@ const indent = 40,
   newline$1 = 42,
   newlineBracketed = 43,
   newlineEmpty = 44,
-  eof = 45,
-  ArgList = 9,
-  ParamList = 33;
+  eof = 45;
 
 const newline = 10, carriageReturn = 13, space = 32, tab = 9, hash = 35;
-
-const bracketed = [
-  ArgList, ParamList
-];
 
 const newlines = new ExternalTokenizer((input, stack) => {
   if (input.next < 0) {
@@ -37,7 +31,7 @@ const indentation = new ExternalTokenizer((input, stack) => {
   let cDepth = stack.context.depth;
   if (cDepth < 0) return
   let prev = input.peek(-1);
-  if ((prev == newline || prev == carriageReturn) && stack.context.depth >= 0) {
+  if (prev == newline || prev == carriageReturn) {
     let depth = 0, chars = 0;
     for (;;) {
       if (input.next == space) depth++;
@@ -65,13 +59,9 @@ const topIndent = new IndentLevel(null, 0);
 
 const trackIndent = new ContextTracker({
   start: topIndent,
-  reduce(context, term) {
-    return context.depth < 0 && bracketed.indexOf(term) > -1 ? context.parent : context
-  },
   shift(context, term, stack, input) {
     if (term == indent) return new IndentLevel(context, stack.pos - input.pos)
     if (term == dedent) return context.parent
-    // if (term == ParenL || term == BracketL || term == BraceL) return new IndentLevel(context, -1)
     return context
   },
   hash(context) { return context.hash }

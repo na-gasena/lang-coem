@@ -5,7 +5,7 @@ export default {
   input: "src/index.ts",
   external: id => id != "tslib" && !/^(\.?\/|\w:)/.test(id),
   output: {
-    file: "dist/lang-coem.js"
+    file: "dist/index.js"
   },
   plugins: [lezer(), typescript()]
 }
